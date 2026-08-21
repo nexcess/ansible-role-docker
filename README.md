@@ -1,8 +1,10 @@
 # Ansible Role: Docker
 
-[![Build Status](https://travis-ci.org/geerlingguy/ansible-role-docker.svg?branch=master)](https://travis-ci.org/geerlingguy/ansible-role-docker)
+[![Build Status](https://travis-ci.org/nortoh/ansible-role-docker.svg?branch=master)](https://travis-ci.org/nortoh/ansible-role-docker)
 
-An Ansible Role that installs [Docker](https://www.docker.com) on Linux.
+An Ansible role that installs [Docker](https://www.docker.com) on Linux.
+
+See [AGENTS.md](AGENTS.md) for how the role is structured and how to run its tests.
 
 ## Requirements
 
@@ -17,13 +19,18 @@ Available variables are listed below, along with default values (see `defaults/m
     docker_package: "docker-{{ docker_edition }}"
     docker_package_state: present
 
-The `docker_edition` should be either `ce` (Community Edition) or `ee` (Enterprise Edition). You can also specify a specific version of Docker to install using a format like `docker-{{ docker_edition }}-<VERSION>`. And you can control whether the package is installed, uninstalled, or at the latest version by setting `docker_package_state` to `present`, `absent`, or `latest`, respectively. Note that the Docker daemon will be automatically restarted if the Docker package is updated. This is a side effect of flushing all handlers (running any of the handlers that have been notified by this and any other role up to this point in the play).
+`docker_edition` should be `ce` or `ee`. You can also pin a specific version using a format
+like `docker-{{ docker_edition }}-<VERSION>`, and control whether the package is installed,
+uninstalled, or kept at the latest version via `docker_package_state` (`present`, `absent`, or
+`latest`). The Docker daemon restarts automatically whenever the Docker package changes, as a
+side effect of flushing handlers.
 
     docker_service_state: started
     docker_service_enabled: yes
     docker_restart_handler_state: restarted
 
-Variables to control the state of the `docker` service, and whether it should start on boot. If you're installing Docker inside a Docker container without systemd or sysvinit, you should set these to `stopped` and set the enabled variable to `no`.
+Controls the state of the `docker` service and whether it starts on boot. If you're installing
+Docker inside a container without systemd or sysvinit, set these to `stopped` and `no`.
 
     docker_install_compose: True
     docker_compose_version: "1.22.0"
@@ -36,23 +43,21 @@ Docker Compose installation options.
     docker_apt_repository: "deb [arch={{ docker_apt_arch }}] https://download.docker.com/linux/{{ ansible_distribution|lower }} {{ ansible_distribution_release }} {{ docker_apt_release_channel }}"
     docker_apt_ignore_key_error: True
 
-(Used only for Debian/Ubuntu.) You can switch the channel to `edge` if you want to use the Edge release.
+Debian/Ubuntu only. Switch the channel to `edge` to use the Edge release.
 
-    docker_yum_repo_url: https://download.docker.com/linux/centos/docker-{{ docker_edition }}.repo
-    docker_yum_repo_enable_edge: 0
+    docker_yum_repo_url: https://download.docker.com/linux/{{ (ansible_distribution == "Fedora") | ternary("fedora","centos") }}/docker-{{ docker_edition }}.repo
     docker_yum_repo_enable_test: 0
 
-(Used only for RedHat/CentOS.) You can enable the Edge or Test repo by setting the respective vars to `1`.
+RedHat/CentOS/Fedora only. Set `docker_yum_repo_enable_test` to `1` to enable the Test repo.
 
-    docker_users:
-      - user1
-      - user2
+    docker_users: []
 
-A list of system users to be added to the `docker` group (so they can use Docker on the server).
+A list of system users to add to the `docker` group, so they can run Docker without `sudo`.
 
-## Use with Ansible (and `docker` Python library)
+## Use with Ansible (and the `docker` Python library)
 
-Many users of this role wish to also use Ansible to then _build_ Docker images and manage Docker containers on the server where Docker is installed. In this case, you can easily add in the `docker` Python library using the `geerlingguy.pip` role:
+To also use Ansible to build images and manage containers on the host, add the `docker` Python
+library with the `geerlingguy.pip` role:
 
 ```yaml
 - hosts: all
@@ -78,10 +83,16 @@ None.
     - geerlingguy.docker
 ```
 
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for how to open a PR against this role.
+
 ## License
 
-MIT / BSD
+MIT — see [LICENSE](LICENSE).
 
 ## Author Information
 
-This role was created in 2017 by [Jeff Geerling](https://www.jeffgeerling.com/), author of [Ansible for DevOps](https://www.ansiblefordevops.com/).
+This role was created in 2017 by [Jeff Geerling](https://www.jeffgeerling.com/), author of
+[Ansible for DevOps](https://www.ansiblefordevops.com/). This repository is a fork maintained
+for internal use.
